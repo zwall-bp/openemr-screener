@@ -1,0 +1,50 @@
+services:
+  web-stable:
+    build:
+      dockerfile: web.Dockerfile
+    restart: always
+    user: 1000:1000
+    ports:
+      - 8000:80
+    depends_on:
+      - db-stable
+    volumes:
+      - ./open-emr-stable:/var/www/html
+      - ./docker-data/php.ini:/usr/local/etc/php/conf.d/openems.ini
+      - ./docker-data/000-default.conf:/etc/apache2/sites-available/000-default.conf
+
+  db-stable:
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: openemr
+      MARIADB_USER: openemr
+      MARIADB_PASSWORD: openemr
+      MARIADB_DATABASE: openemr
+    volumes:
+      - ./mariadb/stable:/var/lib/mysql
+
+  web-master:
+    build:
+      dockerfile: web.Dockerfile
+    restart: always
+    user: 1000:1000
+    ports:
+      - 8001:80
+    depends_on:
+      - db-master
+    volumes:
+      - ./open-emr-master:/var/www/html
+      - ./docker-data/php.ini:/usr/local/etc/php/conf.d/openems.ini
+      - ./docker-data/000-default.conf:/etc/apache2/sites-available/000-default.conf
+
+  db-master:
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: openemr
+      MARIADB_USER: openemr
+      MARIADB_PASSWORD: openemr
+      MARIADB_DATABASE: openemr
+    volumes:
+      - ./mariadb/master:/var/lib/mysql
